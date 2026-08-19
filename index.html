@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<title>Bài Tập Sức Bền — Hôm Nay</title>
+
+<!-- Tailwind + DaisyUI (theme light mặc định) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  body{ font-family:'Inter',system-ui,sans-serif; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; overscroll-behavior-y:none; }
+  .font-display{ font-family:'Oswald',sans-serif; letter-spacing:0.01em; }
+  ::-webkit-scrollbar{ display:none; }
+
+  .safe-top{ padding-top:max(1.25rem, env(safe-area-inset-top)); }
+  .safe-bottom{ padding-bottom:max(1rem, env(safe-area-inset-top)); }
+
+  .card-ex{ transition: transform .15s ease, box-shadow .2s ease; will-change: transform; }
+  .card-ex:active{ transform: scale(0.985); }
+  .card-ex.done{ opacity:.5; }
+  .card-ex.done .ex-title{ text-decoration: line-through; text-decoration-color: currentColor; }
+
+  .check-btn{ transition: transform .12s ease, background-color .15s ease, border-color .15s ease; }
+  .check-btn:active{ transform: scale(0.88); }
+
+  .num-tag{ font-family:'Oswald',sans-serif; font-variant-numeric: tabular-nums; }
+
+  .sticky-bar{ background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.94) 25%, #fff 100%); }
+
+  .chevron{ transition: transform .2s ease; }
+  .card-ex.open .chevron{ transform: rotate(180deg); }
+  .detail{ display:grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+  .detail-inner{ overflow:hidden; }
+  .card-ex.open .detail{ grid-template-rows: 1fr; }
+
+  .video-wrap{ position:relative; width:100%; padding-top:56.25%; background:#000; border-radius:0.75rem; overflow:hidden; }
+  .video-wrap iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+</style>
+</head>
+
+<body class="min-h-screen bg-base-200">
+
+<div class="max-w-md mx-auto px-5 safe-top safe-bottom pb-32">
+
+  <!-- HEADER -->
+  <header class="flex items-start justify-between mb-6 pt-2">
+    <div>
+      <p class="text-xs font-semibold text-primary uppercase tracking-wide mb-1">Buổi tập hôm nay</p>
+      <h1 class="font-display font-semibold text-[1.65rem] leading-tight text-base-content">Sức Bền &<br/>Sinh Lý Nền Tảng</h1>
+    </div>
+    <div class="text-right pt-1">
+      <p id="today-date" class="text-xs text-base-content/50"></p>
+      <p class="text-xs text-base-content/50 mt-0.5">5 bài · ~15 phút</p>
+    </div>
+  </header>
+
+  <!-- PROGRESS + STATS -->
+  <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6 flex flex-row items-center gap-5">
+    <div class="radial-progress text-primary shrink-0" id="ring" style="--value:0; --size:6rem; --thickness: 7px;" role="progressbar">
+      <span id="ring-count" class="font-display font-semibold text-base text-base-content">0/5</span>
+    </div>
+    <div class="flex-1 grid grid-cols-2 gap-3">
+      <div>
+        <p class="num-tag text-2xl font-semibold text-base-content">16-19</p>
+        <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">tổng hiệp<br/>cần hoàn thành</p>
+      </div>
+      <div>
+        <p class="num-tag text-2xl font-semibold text-base-content">2</p>
+        <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">nhóm mục tiêu:<br/>lực & sinh lý</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXERCISE LIST -->
+  <section id="exercise-list" class="flex flex-col gap-3"></section>
+
+  <p class="text-center text-[0.68rem] text-base-content/40 mt-6 px-4 leading-relaxed">
+    Chạm vào bài tập để xem chi tiết & video hướng dẫn. Tiến độ chỉ lưu trong phiên xem hiện tại.
+  </p>
+
+</div>
+
+<!-- STICKY BOTTOM PROGRESS -->
+<div class="fixed bottom-0 left-0 right-0 sticky-bar pt-8 pb-0">
+  <div class="max-w-md mx-auto px-5 safe-bottom pb-4">
+    <progress id="bar-fill" class="progress progress-primary w-full mb-3" value="0" max="100"></progress>
+    <button id="reset-btn" class="btn btn-block btn-outline rounded-xl font-display font-medium tracking-wide">
+      Đặt lại buổi tập
+    </button>
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<dialog id="video-modal" class="modal">
+  <div class="modal-box max-w-md p-4 rounded-2xl">
+    <div class="flex items-center justify-between mb-3">
+      <h3 id="modal-title" class="font-display font-medium text-base text-base-content">Video hướng dẫn</h3>
+      <button id="modal-close" class="btn btn-sm btn-circle btn-ghost">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="video-wrap">
+      <iframe id="modal-frame" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>đóng</button>
+  </form>
+</dialog>
+
+<script>
+  // ============================================================
+  // videoId: dán ID video YouTube vào đây (đoạn sau "v=" trong link,
+  // ví dụ link https://www.youtube.com/watch?v=dQw4w9WgXcQ -> videoId: "dQw4w9WgXcQ")
+  // ============================================================
+  const exercises = [
+    {
+      id: 1,
+      name: "Bodyweight Squat",
+      scheme: "3 – 4 hiệp × 12 – 15 lần",
+      effect: "Kích thích hormone nam, tăng sức mạnh đùi và lưu thông máu vùng chậu.",
+      tag: "Nội tiết tố",
+      badge: "badge-primary",
+      textColor: "text-primary",
+      icon: `<path d="M12 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M9 21v-6l-2-2 1-5 4 1 4-1 1 5-2 2v6"/><path d="M9 21h6"/>`,
+      videoId: "0EpP3pYUYTk"
+    },
+    {
+      id: 2,
+      name: "Glute Bridge (Cầu mông)",
+      scheme: "3 – 4 hiệp × 12 – 15 lần",
+      effect: "Củng cố cơ sàn chậu (Pelvic Floor), hỗ trợ trực tiếp cho sức bền sinh lý.",
+      tag: "Sàn chậu",
+      badge: "badge-secondary",
+      textColor: "text-secondary",
+      icon: `<path d="M3 17h3l2-4 4 1 4-1 2 4h3"/><circle cx="12" cy="7" r="2"/><path d="M12 9v3"/>`,
+      videoId: "tqp5XQPpTxY"
+    },
+    {
+      id: 3,
+      name: "Push-up",
+      scheme: "3 hiệp × 8 – 10 lần",
+      effect: "Giữ chuẩn form mà không bị hụt sức quá nhanh.",
+      tag: "Sức mạnh trên",
+      badge: "badge-primary",
+      textColor: "text-primary",
+      icon: `<circle cx="6" cy="6" r="2"/><path d="M6 8v3l4 2h6l3-3"/><path d="M10 13v6"/><path d="M8 21h4"/>`,
+      videoId: "WDIpL0pjun0"
+    },
+    {
+      id: 4,
+      name: "Reverse Lunge (Bước lùi)",
+      scheme: "3 hiệp × 10 lần / bên",
+      effect: "Tăng sự linh hoạt khớp háng, mở rộng biên độ chuyển động hông.",
+      tag: "Linh hoạt hông",
+      badge: "badge-accent",
+      textColor: "text-accent",
+      icon: `<circle cx="12" cy="4" r="2"/><path d="M12 6v6l-4 3"/><path d="M12 12l3 8"/><path d="M8 15v6"/>`,
+      videoId: "xrPteyQLGAo"
+    },
+    {
+      id: 5,
+      name: "Plank (Gồng bụng)",
+      scheme: "3 hiệp × 30 – 45 giây",
+      effect: "Tăng sức bền cơ lõi (core), giúp khung xương chậu vững chắc và dẻo dai hơn.",
+      tag: "Core",
+      badge: "badge-info",
+      textColor: "text-info",
+      icon: `<circle cx="5" cy="8" r="1.6"/><path d="M6.5 9l3 1 9-2"/><path d="M18 8l2 2-2 2"/><path d="M7 12l2 6"/>`,
+      videoId: "6LqqeBtFn9M"
+    }
+  ];
+
+  const list = document.getElementById('exercise-list');
+  const doneState = {};
+  const openState = {};
+
+  function render() {
+    list.innerHTML = exercises.map(ex => {
+      const isDone = !!doneState[ex.id];
+      const isOpen = !!openState[ex.id];
+      return `
+      <div class="card-ex card bg-base-100 shadow-sm rounded-2xl ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''}" data-id="${ex.id}">
+        <div class="p-4 flex gap-4 items-start cursor-pointer" data-toggle="${ex.id}">
+          <div class="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center bg-base-200">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" class="${ex.textColor}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px">
+              ${ex.icon}
+            </svg>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                  <span class="num-tag text-[0.7rem] text-base-content/40">0${ex.id}</span>
+                  <span class="badge ${ex.badge} badge-outline badge-sm">${ex.tag}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <h3 class="ex-title font-display font-medium text-[1.02rem] leading-snug text-base-content">${ex.name}</h3>
+                  <svg class="chevron shrink-0 text-base-content/40" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
+                </div>
+                <p class="font-display text-[0.92rem] mt-1 ${ex.textColor}">${ex.scheme}</p>
+              </div>
+              <button class="check-btn btn btn-circle btn-sm shrink-0 ${isDone ? 'btn-primary' : 'btn-outline'}" data-check="${ex.id}">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12l5 5L20 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="detail">
+          <div class="detail-inner">
+            <div class="px-4 pb-4 pl-[3.75rem]">
+              <p class="text-[0.8rem] text-base-content/60 leading-relaxed mb-3">${ex.effect}</p>
+              <button class="btn btn-sm btn-outline gap-2 rounded-lg" data-video="${ex.id}">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21.6 7.2s-.2-1.5-.8-2.2c-.8-.9-1.7-.9-2.1-1C15.9 3.8 12 3.8 12 3.8h0s-3.9 0-6.7.2c-.4 0-1.3.1-2.1 1-.6.7-.8 2.2-.8 2.2S2.2 9 2.2 10.7v1.6C2.2 14 2.4 15.7 2.4 15.7s.2 1.5.8 2.2c.8.9 1.9.9 2.4 1 1.7.2 7.4.2 7.4.2s3.9 0 6.7-.2c.4 0 1.3-.1 2.1-1 .6-.7.8-2.2.8-2.2s.2-1.7.2-3.4v-1.6c0-1.7-.2-3.4-.2-3.4zM9.9 14.6V8.9l5.4 2.9-5.4 2.8z"/></svg>
+                Xem video hướng dẫn
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    document.querySelectorAll('[data-check]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-check');
+        doneState[id] = !doneState[id];
+        render();
+        updateProgress();
+      });
+    });
+
+    document.querySelectorAll('[data-toggle]').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.getAttribute('data-toggle');
+        openState[id] = !openState[id];
+        render();
+      });
+    });
+
+    document.querySelectorAll('[data-video]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-video');
+        openVideoModal(id);
+      });
+    });
+  }
+
+  // --- VIDEO MODAL (nhúng ngay trong trang bằng videoId cố định) ---
+  const modal = document.getElementById('video-modal');
+  const modalFrame = document.getElementById('modal-frame');
+  const modalTitle = document.getElementById('modal-title');
+  const modalClose = document.getElementById('modal-close');
+
+  function openVideoModal(id) {
+    const ex = exercises.find(e => String(e.id) === String(id));
+    if (!ex) return;
+    modalTitle.textContent = ex.name;
+    modalFrame.src = `https://www.youtube.com/embed/${ex.videoId}?autoplay=1&rel=0`;
+    modal.showModal();
+  }
+
+  function closeVideoModal() {
+    modal.close();
+    modalFrame.src = ""; // dừng video khi đóng modal
+  }
+
+  modalClose.addEventListener('click', closeVideoModal);
+  modal.addEventListener('close', () => { modalFrame.src = ""; });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeVideoModal();
+  });
+
+  const ring = document.getElementById('ring');
+  const ringCount = document.getElementById('ring-count');
+  const barFill = document.getElementById('bar-fill');
+
+  function updateProgress() {
+    const total = exercises.length;
+    const done = exercises.filter(e => doneState[e.id]).length;
+    const pct = Math.round((done / total) * 100);
+    ring.style.setProperty('--value', pct);
+    ringCount.textContent = `${done}/${total}`;
+    barFill.value = pct;
+  }
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    Object.keys(doneState).forEach(k => delete doneState[k]);
+    render();
+    updateProgress();
+  });
+
+  const dateEl = document.getElementById('today-date');
+  const days = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+  const now = new Date();
+  dateEl.textContent = `${days[now.getDay()]}, ${now.getDate()}/${now.getMonth()+1}`;
+
+  render();
+  updateProgress();
+</script>
+
+</body>
+</html>
