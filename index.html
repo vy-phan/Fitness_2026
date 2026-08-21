@@ -76,6 +76,25 @@
     </div>
   </section>
 
+  <!-- ĐẶT LỊCH NHẮC TẬP -->
+  <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6">
+    <div class="flex items-center gap-2 mb-3">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" class="text-primary" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>
+      </svg>
+      <h3 class="font-display font-medium text-[0.95rem] text-base-content">Đặt giờ nhắc tập</h3>
+    </div>
+    <div class="flex items-center gap-3">
+      <input id="reminder-time" type="time" value="06:00"
+        class="input input-bordered input-sm flex-1 font-display" />
+      <button id="add-calendar-btn" class="btn btn-sm btn-primary gap-1.5 rounded-lg whitespace-nowrap">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Thêm vào Calendar
+      </button>
+    </div>
+    <p class="text-[0.68rem] text-base-content/40 mt-2 leading-relaxed">Tạo sự kiện lặp lại hằng ngày trên Google Calendar để hệ thống tự nhắc, không phụ thuộc trình duyệt.</p>
+  </section>
+
   <!-- EXERCISE LIST -->
   <section id="exercise-list" class="flex flex-col gap-3"></section>
 
@@ -107,6 +126,9 @@
     <div class="video-wrap">
       <iframe id="modal-frame" src="" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
     </div>
+    <a id="modal-fallback" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-ghost w-full mt-2 text-base-content/50">
+      Video không hiện? Mở trên YouTube
+    </a>
   </div>
   <form method="dialog" class="modal-backdrop">
     <button>đóng</button>
@@ -128,7 +150,7 @@
       badge: "badge-primary",
       textColor: "text-primary",
       icon: `<path d="M12 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M9 21v-6l-2-2 1-5 4 1 4-1 1 5-2 2v6"/><path d="M9 21h6"/>`,
-      videoId: "0EpP3pYUYTk"
+      videoId: "VIDEO_ID_SQUAT"
     },
     {
       id: 2,
@@ -139,7 +161,7 @@
       badge: "badge-secondary",
       textColor: "text-secondary",
       icon: `<path d="M3 17h3l2-4 4 1 4-1 2 4h3"/><circle cx="12" cy="7" r="2"/><path d="M12 9v3"/>`,
-      videoId: "tqp5XQPpTxY"
+      videoId: "VIDEO_ID_GLUTE_BRIDGE"
     },
     {
       id: 3,
@@ -150,7 +172,7 @@
       badge: "badge-primary",
       textColor: "text-primary",
       icon: `<circle cx="6" cy="6" r="2"/><path d="M6 8v3l4 2h6l3-3"/><path d="M10 13v6"/><path d="M8 21h4"/>`,
-      videoId: "WDIpL0pjun0"
+      videoId: "VIDEO_ID_PUSHUP"
     },
     {
       id: 4,
@@ -161,7 +183,7 @@
       badge: "badge-accent",
       textColor: "text-accent",
       icon: `<circle cx="12" cy="4" r="2"/><path d="M12 6v6l-4 3"/><path d="M12 12l3 8"/><path d="M8 15v6"/>`,
-      videoId: "xrPteyQLGAo"
+      videoId: "VIDEO_ID_REVERSE_LUNGE"
     },
     {
       id: 5,
@@ -172,7 +194,7 @@
       badge: "badge-info",
       textColor: "text-info",
       icon: `<circle cx="5" cy="8" r="1.6"/><path d="M6.5 9l3 1 9-2"/><path d="M18 8l2 2-2 2"/><path d="M7 12l2 6"/>`,
-      videoId: "6LqqeBtFn9M"
+      videoId: "VIDEO_ID_PLANK"
     }
   ];
 
@@ -261,12 +283,14 @@
   const modalFrame = document.getElementById('modal-frame');
   const modalTitle = document.getElementById('modal-title');
   const modalClose = document.getElementById('modal-close');
+  const modalFallback = document.getElementById('modal-fallback');
 
   function openVideoModal(id) {
     const ex = exercises.find(e => String(e.id) === String(id));
     if (!ex) return;
     modalTitle.textContent = ex.name;
     modalFrame.src = `https://www.youtube.com/embed/${ex.videoId}?autoplay=1&rel=0`;
+    modalFallback.href = `https://www.youtube.com/watch?v=${ex.videoId}`;
     modal.showModal();
   }
 
@@ -279,6 +303,39 @@
   modal.addEventListener('close', () => { modalFrame.src = ""; });
   modal.addEventListener('click', (e) => {
     if (e.target === modal) closeVideoModal();
+  });
+
+  // --- ĐẶT LỊCH NHẮC TẬP QUA GOOGLE CALENDAR ---
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function toGCalUTC(date) {
+    return date.getUTCFullYear() +
+      pad(date.getUTCMonth() + 1) +
+      pad(date.getUTCDate()) + 'T' +
+      pad(date.getUTCHours()) +
+      pad(date.getUTCMinutes()) +
+      pad(date.getUTCSeconds()) + 'Z';
+  }
+
+  document.getElementById('add-calendar-btn').addEventListener('click', () => {
+    const timeVal = document.getElementById('reminder-time').value || '06:00';
+    const [hh, mm] = timeVal.split(':').map(Number);
+
+    const start = new Date();
+    start.setHours(hh, mm, 0, 0);
+    if (start < new Date()) start.setDate(start.getDate() + 1); // nếu giờ đã qua hôm nay, đặt cho ngày mai
+
+    const end = new Date(start.getTime() + 15 * 60 * 1000); // sự kiện 15 phút
+
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: 'Buổi tập Sức Bền & Sinh Lý Nền Tảng',
+      details: 'Squat, Glute Bridge, Push-up, Reverse Lunge, Plank — 5 bài, khoảng 15 phút.',
+      dates: `${toGCalUTC(start)}/${toGCalUTC(end)}`,
+      recur: 'RRULE:FREQ=DAILY'
+    });
+
+    window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, '_blank');
   });
 
   const ring = document.getElementById('ring');
