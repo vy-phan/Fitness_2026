@@ -40,6 +40,25 @@
 
   .video-wrap{ position:relative; width:100%; padding-top:56.25%; background:#000; border-radius:0.75rem; overflow:hidden; }
   .video-wrap iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; }
+
+  /* --- Tabs --- */
+  .top-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
+  .top-tab{ transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
+  .top-tab[data-active="true"]{ background:hsl(var(--p)); color:hsl(var(--pc)); border-color:hsl(var(--p)); }
+
+  .panel{ display:none; }
+  .panel[data-visible="true"]{ display:block; }
+
+  /* --- Streak button --- */
+  .streak-btn{
+    width:11rem; height:11rem; border-radius:9999px;
+    transition: transform .1s ease, box-shadow .15s ease;
+    background: linear-gradient(155deg, #34d399 0%, #10b981 100%);
+    box-shadow:0 10px 26px -8px rgba(16,185,129,0.6);
+    color:#ffffff;
+  }
+  .streak-btn:hover{ background: linear-gradient(155deg, #34d399 0%, #059669 100%); }
+  .streak-btn:active{ transform: scale(0.94); }
 </style>
 </head>
 
@@ -48,7 +67,7 @@
 <div class="max-w-md mx-auto px-5 safe-top safe-bottom pb-32">
 
   <!-- HEADER -->
-  <header class="flex items-start justify-between mb-6 pt-2">
+  <header class="flex items-start justify-between mb-5 pt-2">
     <div>
       <p class="text-xs font-semibold text-primary uppercase tracking-wide mb-1">Buổi tập hôm nay</p>
       <h1 class="font-display font-semibold text-[1.65rem] leading-tight text-base-content">Sức Bền &<br/>Sinh Lý Nền Tảng</h1>
@@ -59,53 +78,91 @@
     </div>
   </header>
 
-  <!-- PROGRESS + STATS -->
-  <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6 flex flex-row items-center gap-5">
-    <div class="radial-progress text-primary shrink-0" id="ring" style="--value:0; --size:6rem; --thickness: 7px;" role="progressbar">
-      <span id="ring-count" class="font-display font-semibold text-base text-base-content">0/5</span>
-    </div>
-    <div class="flex-1 grid grid-cols-2 gap-3">
-      <div>
-        <p class="num-tag text-2xl font-semibold text-base-content">16-19</p>
-        <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">tổng hiệp<br/>cần hoàn thành</p>
+  <!-- TAB NAV -->
+  <nav class="top-tabs mb-6">
+    <button id="tab-btn-workout" data-tab="workout" class="top-tab btn btn-sm rounded-xl font-display font-medium border-base-300 bg-base-100">
+      Bài tập
+    </button>
+    <button id="tab-btn-streak" data-tab="streak" class="top-tab btn btn-sm rounded-xl font-display font-medium border-base-300 bg-base-100">
+      Đếm ngày cai NNN
+    </button>
+  </nav>
+
+  <!-- ================= PANEL: WORKOUT ================= -->
+  <section id="panel-workout" class="panel">
+
+    <!-- PROGRESS + STATS -->
+    <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6 flex flex-row items-center gap-5">
+      <div class="radial-progress text-primary shrink-0" id="ring" style="--value:0; --size:6rem; --thickness: 7px;" role="progressbar">
+        <span id="ring-count" class="font-display font-semibold text-base text-base-content">0/5</span>
       </div>
-      <div>
-        <p class="num-tag text-2xl font-semibold text-base-content">2</p>
-        <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">nhóm mục tiêu:<br/>lực & sinh lý</p>
+      <div class="flex-1 grid grid-cols-2 gap-3">
+        <div>
+          <p class="num-tag text-2xl font-semibold text-base-content">16-19</p>
+          <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">tổng hiệp<br/>cần hoàn thành</p>
+        </div>
+        <div>
+          <p class="num-tag text-2xl font-semibold text-base-content">2</p>
+          <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">nhóm mục tiêu:<br/>lực & sinh lý</p>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ĐẶT LỊCH NHẮC TẬP -->
+    <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6">
+      <div class="flex items-center gap-2 mb-3">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" class="text-primary" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>
+        </svg>
+        <h3 class="font-display font-medium text-[0.95rem] text-base-content">Đặt giờ nhắc tập</h3>
+      </div>
+      <div class="flex items-center gap-3">
+        <input id="reminder-time" type="time" value="06:00"
+          class="input input-bordered input-sm flex-1 font-display" />
+        <button id="add-calendar-btn" class="btn btn-sm btn-primary gap-1.5 rounded-lg whitespace-nowrap">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Thêm vào Calendar
+        </button>
+      </div>
+      <p class="text-[0.68rem] text-base-content/40 mt-2 leading-relaxed">
+        Link này chỉ điền sẵn form sự kiện lặp hằng ngày — Google Calendar (đặc biệt trên app di động) có thể vẫn hiển thị "Không lặp lại" và giờ nhắc mặc định 30 phút trước. Hãy kiểm tra 2 mục đó trước khi bấm Lưu. Xem giải thích chi tiết trong đoạn chat.
+      </p>
+    </section>
+
+    <!-- EXERCISE LIST -->
+    <section id="exercise-list" class="flex flex-col gap-3"></section>
+
+    <p class="text-center text-[0.68rem] text-base-content/40 mt-6 px-4 leading-relaxed">
+      Chạm vào bài tập để xem chi tiết & video hướng dẫn. Tiến độ chỉ lưu trong phiên xem hiện tại.
+    </p>
+
   </section>
 
-  <!-- ĐẶT LỊCH NHẮC TẬP -->
-  <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6">
-    <div class="flex items-center gap-2 mb-3">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" class="text-primary" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>
-      </svg>
-      <h3 class="font-display font-medium text-[0.95rem] text-base-content">Đặt giờ nhắc tập</h3>
-    </div>
-    <div class="flex items-center gap-3">
-      <input id="reminder-time" type="time" value="06:00"
-        class="input input-bordered input-sm flex-1 font-display" />
-      <button id="add-calendar-btn" class="btn btn-sm btn-primary gap-1.5 rounded-lg whitespace-nowrap">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-        Thêm vào Calendar
+  <!-- ================= PANEL: STREAK (NNN) ================= -->
+  <section id="panel-streak" class="panel">
+    <section class="card bg-base-100 shadow-sm rounded-2xl p-6 flex flex-col items-center text-center gap-5">
+      <div>
+        <h2 class="font-display font-semibold text-lg text-base-content">Đếm ngày cai NNN</h2>
+        <p class="text-xs text-base-content/50 mt-1">Chạm vào nút mỗi ngày để cộng thêm 1 ngày</p>
+      </div>
+
+      <button id="streak-btn" class="streak-btn btn flex flex-col items-center justify-center gap-0 border-0">
+        <span id="streak-count" class="num-tag font-display font-bold text-5xl leading-none">0</span>
+        <span class="text-xs font-medium opacity-80 mt-1">ngày</span>
       </button>
-    </div>
-    <p class="text-[0.68rem] text-base-content/40 mt-2 leading-relaxed">Tạo sự kiện lặp lại hằng ngày trên Google Calendar để hệ thống tự nhắc, không phụ thuộc trình duyệt.</p>
+
+      <p id="streak-last" class="text-[0.7rem] text-base-content/40 leading-relaxed"></p>
+
+      <button id="streak-reset-btn" class="btn btn-xs btn-ghost text-base-content/40 rounded-lg">
+        Đặt lại về 0
+      </button>
+    </section>
   </section>
-
-  <!-- EXERCISE LIST -->
-  <section id="exercise-list" class="flex flex-col gap-3"></section>
-
-  <p class="text-center text-[0.68rem] text-base-content/40 mt-6 px-4 leading-relaxed">
-    Chạm vào bài tập để xem chi tiết & video hướng dẫn. Tiến độ chỉ lưu trong phiên xem hiện tại.
-  </p>
 
 </div>
 
-<!-- STICKY BOTTOM PROGRESS -->
-<div class="fixed bottom-0 left-0 right-0 sticky-bar pt-8 pb-0">
+<!-- STICKY BOTTOM PROGRESS (chỉ hiện ở tab Bài tập) -->
+<div id="sticky-bar" class="fixed bottom-0 left-0 right-0 sticky-bar pt-8 pb-0">
   <div class="max-w-md mx-auto px-5 safe-bottom pb-4">
     <progress id="bar-fill" class="progress progress-primary w-full mb-3" value="0" max="100"></progress>
     <button id="reset-btn" class="btn btn-block btn-outline rounded-xl font-display font-medium tracking-wide">
@@ -150,7 +207,7 @@
       badge: "badge-primary",
       textColor: "text-primary",
       icon: `<path d="M12 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M9 21v-6l-2-2 1-5 4 1 4-1 1 5-2 2v6"/><path d="M9 21h6"/>`,
-      videoId: "VIDEO_ID_SQUAT"
+      videoId: "0EpP3pYUYTk"
     },
     {
       id: 2,
@@ -161,7 +218,7 @@
       badge: "badge-secondary",
       textColor: "text-secondary",
       icon: `<path d="M3 17h3l2-4 4 1 4-1 2 4h3"/><circle cx="12" cy="7" r="2"/><path d="M12 9v3"/>`,
-      videoId: "VIDEO_ID_GLUTE_BRIDGE"
+      videoId: "tqp5XQPpTxY"
     },
     {
       id: 3,
@@ -172,7 +229,7 @@
       badge: "badge-primary",
       textColor: "text-primary",
       icon: `<circle cx="6" cy="6" r="2"/><path d="M6 8v3l4 2h6l3-3"/><path d="M10 13v6"/><path d="M8 21h4"/>`,
-      videoId: "VIDEO_ID_PUSHUP"
+      videoId: "WDIpL0pjun0"
     },
     {
       id: 4,
@@ -183,7 +240,7 @@
       badge: "badge-accent",
       textColor: "text-accent",
       icon: `<circle cx="12" cy="4" r="2"/><path d="M12 6v6l-4 3"/><path d="M12 12l3 8"/><path d="M8 15v6"/>`,
-      videoId: "VIDEO_ID_REVERSE_LUNGE"
+      videoId: "xrPteyQLGAo"
     },
     {
       id: 5,
@@ -194,7 +251,7 @@
       badge: "badge-info",
       textColor: "text-info",
       icon: `<circle cx="5" cy="8" r="1.6"/><path d="M6.5 9l3 1 9-2"/><path d="M18 8l2 2-2 2"/><path d="M7 12l2 6"/>`,
-      videoId: "VIDEO_ID_PLANK"
+      videoId: "6LqqeBtFn9M"
     }
   ];
 
@@ -364,6 +421,75 @@
 
   render();
   updateProgress();
+
+  // ============================================================
+  // TAB SWITCHING
+  // ============================================================
+  const panelWorkout = document.getElementById('panel-workout');
+  const panelStreak = document.getElementById('panel-streak');
+  const tabBtnWorkout = document.getElementById('tab-btn-workout');
+  const tabBtnStreak = document.getElementById('tab-btn-streak');
+  const stickyBar = document.getElementById('sticky-bar');
+
+  function setTab(tab) {
+    const isWorkout = tab === 'workout';
+    panelWorkout.setAttribute('data-visible', isWorkout ? 'true' : 'false');
+    panelStreak.setAttribute('data-visible', isWorkout ? 'false' : 'true');
+    tabBtnWorkout.setAttribute('data-active', isWorkout ? 'true' : 'false');
+    tabBtnStreak.setAttribute('data-active', isWorkout ? 'false' : 'true');
+    stickyBar.style.display = isWorkout ? '' : 'none';
+    document.body.style.paddingBottom = isWorkout ? '' : '0';
+    try { localStorage.setItem('activeTab', tab); } catch (e) {}
+  }
+
+  tabBtnWorkout.addEventListener('click', () => setTab('workout'));
+  tabBtnStreak.addEventListener('click', () => setTab('streak'));
+
+  // ============================================================
+  // NNN STREAK COUNTER (lưu trong localStorage, còn nguyên sau khi tắt trang)
+  // ============================================================
+  const STREAK_KEY = 'nnnStreakDays';
+  const STREAK_LAST_KEY = 'nnnStreakLastTap';
+
+  const streakBtn = document.getElementById('streak-btn');
+  const streakCountEl = document.getElementById('streak-count');
+  const streakLastEl = document.getElementById('streak-last');
+  const streakResetBtn = document.getElementById('streak-reset-btn');
+
+  function getStreakCount() {
+    const raw = localStorage.getItem(STREAK_KEY);
+    const n = parseInt(raw, 10);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function renderStreak() {
+    const count = getStreakCount();
+    streakCountEl.textContent = count;
+    const lastTap = localStorage.getItem(STREAK_LAST_KEY);
+    streakLastEl.textContent = lastTap
+      ? `Lần chạm gần nhất: ${new Date(parseInt(lastTap, 10)).toLocaleString('vi-VN')}`
+      : 'Chưa có lần chạm nào';
+  }
+
+  streakBtn.addEventListener('click', () => {
+    const next = getStreakCount() + 1;
+    localStorage.setItem(STREAK_KEY, String(next));
+    localStorage.setItem(STREAK_LAST_KEY, String(Date.now()));
+    renderStreak();
+  });
+
+  streakResetBtn.addEventListener('click', () => {
+    localStorage.setItem(STREAK_KEY, '0');
+    localStorage.removeItem(STREAK_LAST_KEY);
+    renderStreak();
+  });
+
+  renderStreak();
+
+  // Khôi phục tab đã chọn lần trước (nếu có), mặc định là "workout"
+  let savedTab = 'workout';
+  try { savedTab = localStorage.getItem('activeTab') || 'workout'; } catch (e) {}
+  setTab(savedTab);
 </script>
 
 </body>
