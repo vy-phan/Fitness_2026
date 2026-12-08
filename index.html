@@ -18,7 +18,7 @@
   ::-webkit-scrollbar{ display:none; }
 
   .safe-top{ padding-top:max(1.25rem, env(safe-area-inset-top)); }
-  .safe-bottom{ padding-bottom:max(1rem, env(safe-area-inset-top)); }
+  .safe-bottom{ padding-bottom:max(1rem, env(safe-area-inset-bottom)); }
 
   .card-ex{ transition: transform .15s ease, box-shadow .2s ease; will-change: transform; }
   .card-ex:active{ transform: scale(0.985); }
@@ -45,6 +45,21 @@
   .top-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; }
   .top-tab{ transition: background-color .15s ease, color .15s ease, border-color .15s ease; }
   .top-tab[data-active="true"]{ background:hsl(var(--p)); color:hsl(var(--pc)); border-color:hsl(var(--p)); }
+
+  /* --- Week Tabs (Farm Level) --- */
+  .week-tabs{ display:grid; grid-template-columns:repeat(4, 1fr); gap:0.45rem; }
+  .week-tab{
+    transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .1s ease;
+    height:auto; min-height:0; padding:0.5rem 0.25rem;
+  }
+  .week-tab:active{ transform: scale(0.96); }
+  .week-tab[data-active="true"]{
+    background:hsl(var(--p));
+    color:hsl(var(--pc));
+    border-color:hsl(var(--p));
+    box-shadow: 0 4px 12px -4px hsla(var(--p) / 0.45);
+  }
+  .week-tab[data-active="true"] .week-lv{ opacity: 0.85; color: inherit; }
 
   .panel{ display:none; }
   .panel[data-visible="true"]{ display:block; }
@@ -74,12 +89,12 @@
     </div>
     <div class="text-right pt-1">
       <p id="today-date" class="text-xs text-base-content/50"></p>
-      <p class="text-xs text-base-content/50 mt-0.5">5 bài · ~15 phút</p>
+      <p id="header-meta" class="text-xs text-base-content/50 mt-0.5">5 bài · ~15 phút</p>
     </div>
   </header>
 
   <!-- TAB NAV -->
-  <nav class="top-tabs mb-6">
+  <nav class="top-tabs mb-5">
     <button id="tab-btn-workout" data-tab="workout" class="top-tab btn btn-sm rounded-xl font-display font-medium border-base-300 bg-base-100">
       Bài tập
     </button>
@@ -91,20 +106,52 @@
   <!-- ================= PANEL: WORKOUT ================= -->
   <section id="panel-workout" class="panel">
 
-    <!-- PROGRESS + STATS -->
-    <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6 flex flex-row items-center gap-5">
-      <div class="radial-progress text-primary shrink-0" id="ring" style="--value:0; --size:6rem; --thickness: 7px;" role="progressbar">
-        <span id="ring-count" class="font-display font-semibold text-base text-base-content">0/5</span>
+    <!-- WEEK SELECTOR (FARM LEVEL) -->
+    <section class="mb-4">
+      <div class="flex items-center justify-between mb-2 px-0.5">
+        <span class="text-[0.72rem] font-semibold uppercase tracking-wide text-base-content/60">Lộ trình tăng cấp (4 tuần)</span>
+        <span id="week-level-badge" class="badge badge-primary badge-sm font-display">Lv.1 · Khởi động</span>
       </div>
-      <div class="flex-1 grid grid-cols-2 gap-3">
-        <div>
-          <p class="num-tag text-2xl font-semibold text-base-content">16-19</p>
-          <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">tổng hiệp<br/>cần hoàn thành</p>
+      <nav id="week-tabs" class="week-tabs" aria-label="Chọn tuần tập">
+        <button class="week-tab btn btn-outline border-base-300 bg-base-100 rounded-xl flex flex-col gap-0" data-week="1">
+          <span class="font-display font-semibold text-xs leading-tight">Tuần 1</span>
+          <span class="week-lv text-[0.62rem] font-normal text-base-content/50 leading-tight mt-0.5">Lv.1 · Nhẹ</span>
+        </button>
+        <button class="week-tab btn btn-outline border-base-300 bg-base-100 rounded-xl flex flex-col gap-0" data-week="2">
+          <span class="font-display font-semibold text-xs leading-tight">Tuần 2</span>
+          <span class="week-lv text-[0.62rem] font-normal text-base-content/50 leading-tight mt-0.5">Lv.2 · Quen</span>
+        </button>
+        <button class="week-tab btn btn-outline border-base-300 bg-base-100 rounded-xl flex flex-col gap-0" data-week="3">
+          <span class="font-display font-semibold text-xs leading-tight">Tuần 3</span>
+          <span class="week-lv text-[0.62rem] font-normal text-base-content/50 leading-tight mt-0.5">Lv.3 · Bền</span>
+        </button>
+        <button class="week-tab btn btn-outline border-base-300 bg-base-100 rounded-xl flex flex-col gap-0" data-week="4">
+          <span class="font-display font-semibold text-xs leading-tight">Tuần 4</span>
+          <span class="week-lv text-[0.62rem] font-normal text-base-content/50 leading-tight mt-0.5">Lv.4 · Full</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- PROGRESS + STATS -->
+    <section class="card bg-base-100 shadow-sm rounded-2xl p-5 mb-6">
+      <div class="flex flex-row items-center gap-5">
+        <div class="radial-progress text-primary shrink-0" id="ring" style="--value:0; --size:6rem; --thickness: 7px;" role="progressbar">
+          <span id="ring-count" class="font-display font-semibold text-base text-base-content">0/5</span>
         </div>
-        <div>
-          <p class="num-tag text-2xl font-semibold text-base-content">2</p>
-          <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">nhóm mục tiêu:<br/>lực & sinh lý</p>
+        <div class="flex-1 grid grid-cols-2 gap-3">
+          <div>
+            <p id="stat-sets" class="num-tag text-2xl font-semibold text-base-content">10</p>
+            <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">tổng hiệp<br/>cần hoàn thành</p>
+          </div>
+          <div>
+            <p id="stat-intensity" class="num-tag text-2xl font-semibold text-primary">25%</p>
+            <p class="text-[0.68rem] text-base-content/50 leading-tight mt-0.5">cấp độ hiện tại<br/>(<span id="stat-level-short">Lv.1</span>/4)</p>
+          </div>
         </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-base-200 flex items-center gap-2 text-xs text-base-content/65">
+        <span class="badge badge-ghost badge-xs shrink-0">Mục tiêu tuần</span>
+        <p id="week-tip" class="leading-snug"></p>
       </div>
     </section>
 
@@ -125,7 +172,7 @@
         </button>
       </div>
       <p class="text-[0.68rem] text-base-content/40 mt-2 leading-relaxed">
-        Link này chỉ điền sẵn form sự kiện lặp hằng ngày — Google Calendar (đặc biệt trên app di động) có thể vẫn hiển thị "Không lặp lại" và giờ nhắc mặc định 30 phút trước. Hãy kiểm tra 2 mục đó trước khi bấm Lưu. Xem giải thích chi tiết trong đoạn chat.
+        Link này chỉ điền sẵn form sự kiện lặp hằng ngày — Google Calendar (đặc biệt trên app di động) có thể vẫn hiển thị "Không lặp lại" và giờ nhắc mặc định 30 phút trước. Hãy kiểm tra 2 mục đó trước khi bấm Lưu.
       </p>
     </section>
 
@@ -133,7 +180,7 @@
     <section id="exercise-list" class="flex flex-col gap-3"></section>
 
     <p class="text-center text-[0.68rem] text-base-content/40 mt-6 px-4 leading-relaxed">
-      Chạm vào bài tập để xem chi tiết & video hướng dẫn. Tiến độ chỉ lưu trong phiên xem hiện tại.
+      Chạm vào bài tập để xem chi tiết & video hướng dẫn. Tuần đang tập được tự động lưu; tiến độ đánh dấu chỉ lưu trong phiên xem hiện tại.
     </p>
 
   </section>
@@ -194,14 +241,77 @@
 
 <script>
   // ============================================================
-  // videoId: dán ID video YouTube vào đây (đoạn sau "v=" trong link,
-  // ví dụ link https://www.youtube.com/watch?v=dQw4w9WgXcQ -> videoId: "dQw4w9WgXcQ")
+  // LỘ TRÌNH 4 TUẦN — FARM LEVEL TỪ TỪ CHO NGƯỜI MỚI
   // ============================================================
+  const WEEK_KEY = 'workoutWeek';
+
+  const weekPlans = {
+    1: {
+      levelBadge: 'Lv.1 · Khởi động',
+      levelShort: 'Lv.1',
+      pctLabel: '25%',
+      totalSets: '10',
+      minutes: 9,
+      tip: 'Làm quen động tác & giữ chuẩn form. Nghỉ 60–90 giây giữa mỗi hiệp.',
+      schemes: {
+        1: { text: '2 hiệp × 8 – 10 lần', note: 'Hạ chậm 2 giây, không để đầu gối chụm vào trong.' },
+        2: { text: '2 hiệp × 8 – 10 lần', note: 'Siết nhẹ cơ mông ở đỉnh động tác khoảng 1 giây.' },
+        3: { text: '2 hiệp × 4 – 6 lần', note: 'Nếu quá nặng, hãy chống đầu gối xuống sàn để giữ chuẩn form.' },
+        4: { text: '2 hiệp × 6 lần / bên', note: 'Bước chậm giữ thăng bằng, thân người thẳng.' },
+        5: { text: '2 hiệp × 15 – 20 giây', note: 'Gồng bụng và mông, không để võng lưng dưới.' }
+      }
+    },
+    2: {
+      levelBadge: 'Lv.2 · Thích nghi',
+      levelShort: 'Lv.2',
+      pctLabel: '50%',
+      totalSets: '10-12',
+      minutes: 11,
+      tip: 'Giữ nhịp thở đều, tăng nhẹ số lần và thử lên 3 hiệp ở bài thân dưới nếu thấy khỏe.',
+      schemes: {
+        1: { text: '2 – 3 hiệp × 10 – 12 lần', note: 'Tăng thêm 1 hiệp nếu cơ đùi chưa quá mỏi.' },
+        2: { text: '2 – 3 hiệp × 10 – 12 lần', note: 'Cảm nhận rõ nhóm cơ mông và sàn chậu khi đẩy hông.' },
+        3: { text: '2 hiệp × 6 – 8 lần', note: 'Ưu tiên hạ ngực sâu hơn thay vì làm nhanh.' },
+        4: { text: '2 hiệp × 8 lần / bên', note: 'Đổi chân nhịp nhàng, hạn chế lắc hông sang ngang.' },
+        5: { text: '2 hiệp × 20 – 30 giây', note: 'Thở chậm bằng mũi, giữ vai đẩy xa khỏi mặt sàn.' }
+      }
+    },
+    3: {
+      levelBadge: 'Lv.3 · Tăng tốc',
+      levelShort: 'Lv.3',
+      pctLabel: '75%',
+      totalSets: '15',
+      minutes: 13,
+      tip: 'Chạm mốc 3 hiệp cho toàn bộ 5 bài. Rút ngắn thời gian nghỉ xuống còn 45–60 giây.',
+      schemes: {
+        1: { text: '3 hiệp × 12 lần', note: 'Đều nhịp cả 3 hiệp, không bỏ dở ở hiệp cuối.' },
+        2: { text: '3 hiệp × 12 lần', note: 'Giữ đỉnh động tác 1–2 giây để tối ưu sức bền sàn chậu.' },
+        3: { text: '3 hiệp × 6 – 8 lần', note: 'Chuyển hẳn sang tư thế chống đẩy thẳng chân chuẩn.' },
+        4: { text: '3 hiệp × 8 – 10 lần / bên', note: 'Đầu gối sau hạ gần chạm sàn nhưng không đập mạnh.' },
+        5: { text: '3 hiệp × 25 – 35 giây', note: 'Tăng thời gian siết core liên tục.' }
+      }
+    },
+    4: {
+      levelBadge: 'Lv.4 · Thành thạo',
+      levelShort: 'Lv.4',
+      pctLabel: '100%',
+      totalSets: '15-17',
+      minutes: 15,
+      tip: 'Full giáo án nền tảng! Duy trì đều đặn để giữ sức bền và phong độ ổn định.',
+      schemes: {
+        1: { text: '3 – 4 hiệp × 12 – 15 lần', note: 'Chạm ngưỡng tối đa giáo án nền tảng.' },
+        2: { text: '3 – 4 hiệp × 12 – 15 lần', note: 'Tập trung kiểm soát nhịp thở và độ siết vùng chậu.' },
+        3: { text: '3 hiệp × 8 – 10 lần', note: 'Giữ chuẩn form từ lần đầu đến lần cuối cùng.' },
+        4: { text: '3 hiệp × 10 lần / bên', note: 'Mở rộng biên độ hông dứt khoát và ổn định.' },
+        5: { text: '3 hiệp × 30 – 45 giây', note: 'Hoàn tất buổi tập với core vững chắc.' }
+      }
+    }
+  };
+
   const exercises = [
     {
       id: 1,
       name: "Bodyweight Squat",
-      scheme: "3 – 4 hiệp × 12 – 15 lần",
       effect: "Kích thích hormone nam, tăng sức mạnh đùi và lưu thông máu vùng chậu.",
       tag: "Nội tiết tố",
       badge: "badge-primary",
@@ -212,7 +322,6 @@
     {
       id: 2,
       name: "Glute Bridge (Cầu mông)",
-      scheme: "3 – 4 hiệp × 12 – 15 lần",
       effect: "Củng cố cơ sàn chậu (Pelvic Floor), hỗ trợ trực tiếp cho sức bền sinh lý.",
       tag: "Sàn chậu",
       badge: "badge-secondary",
@@ -223,7 +332,6 @@
     {
       id: 3,
       name: "Push-up",
-      scheme: "3 hiệp × 8 – 10 lần",
       effect: "Giữ chuẩn form mà không bị hụt sức quá nhanh.",
       tag: "Sức mạnh trên",
       badge: "badge-primary",
@@ -234,7 +342,6 @@
     {
       id: 4,
       name: "Reverse Lunge (Bước lùi)",
-      scheme: "3 hiệp × 10 lần / bên",
       effect: "Tăng sự linh hoạt khớp háng, mở rộng biên độ chuyển động hông.",
       tag: "Linh hoạt hông",
       badge: "badge-accent",
@@ -245,7 +352,6 @@
     {
       id: 5,
       name: "Plank (Gồng bụng)",
-      scheme: "3 hiệp × 30 – 45 giây",
       effect: "Tăng sức bền cơ lõi (core), giúp khung xương chậu vững chắc và dẻo dai hơn.",
       tag: "Core",
       badge: "badge-info",
@@ -255,14 +361,47 @@
     }
   ];
 
-  const list = document.getElementById('exercise-list');
-  const doneState = {};
+  // State tuần hiện tại (lưu vào localStorage) & trạng thái tick theo từng tuần
+  let currentWeek = 1;
+  try {
+    const savedWeek = parseInt(localStorage.getItem(WEEK_KEY), 10);
+    if (savedWeek >= 1 && savedWeek <= 4) currentWeek = savedWeek;
+  } catch (e) {}
+
+  const doneByWeek = { 1: {}, 2: {}, 3: {}, 4: {} };
   const openState = {};
 
+  const list = document.getElementById('exercise-list');
+  const headerMetaEl = document.getElementById('header-meta');
+  const weekLevelBadgeEl = document.getElementById('week-level-badge');
+  const statSetsEl = document.getElementById('stat-sets');
+  const statIntensityEl = document.getElementById('stat-intensity');
+  const statLevelShortEl = document.getElementById('stat-level-short');
+  const weekTipEl = document.getElementById('week-tip');
+
+  function updateWeekHeaderUI() {
+    const plan = weekPlans[currentWeek];
+    document.querySelectorAll('.week-tab').forEach(btn => {
+      const w = parseInt(btn.getAttribute('data-week'), 10);
+      btn.setAttribute('data-active', w === currentWeek ? 'true' : 'false');
+    });
+    weekLevelBadgeEl.textContent = plan.levelBadge;
+    statSetsEl.textContent = plan.totalSets;
+    statIntensityEl.textContent = plan.pctLabel;
+    statLevelShortEl.textContent = plan.levelShort;
+    weekTipEl.textContent = plan.tip;
+    headerMetaEl.textContent = `5 bài · ~${plan.minutes} phút`;
+  }
+
   function render() {
+    const plan = weekPlans[currentWeek];
+    const doneState = doneByWeek[currentWeek];
+
     list.innerHTML = exercises.map(ex => {
       const isDone = !!doneState[ex.id];
       const isOpen = !!openState[ex.id];
+      const weekData = plan.schemes[ex.id];
+
       return `
       <div class="card-ex card bg-base-100 shadow-sm rounded-2xl ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''}" data-id="${ex.id}">
         <div class="p-4 flex gap-4 items-start cursor-pointer" data-toggle="${ex.id}">
@@ -284,7 +423,7 @@
                     <path d="M6 9l6 6 6-6"/>
                   </svg>
                 </div>
-                <p class="font-display text-[0.92rem] mt-1 ${ex.textColor}">${ex.scheme}</p>
+                <p class="font-display text-[0.92rem] mt-1 ${ex.textColor}">${weekData.text}</p>
               </div>
               <button class="check-btn btn btn-circle btn-sm shrink-0 ${isDone ? 'btn-primary' : 'btn-outline'}" data-check="${ex.id}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -297,7 +436,10 @@
         <div class="detail">
           <div class="detail-inner">
             <div class="px-4 pb-4 pl-[3.75rem]">
-              <p class="text-[0.8rem] text-base-content/60 leading-relaxed mb-3">${ex.effect}</p>
+              <p class="text-[0.8rem] text-base-content/60 leading-relaxed mb-2">${ex.effect}</p>
+              <p class="text-[0.75rem] text-primary/90 bg-primary/5 rounded-lg px-2.5 py-1.5 mb-3 leading-relaxed">
+                <span class="font-semibold">Mẹo Tuần ${currentWeek}:</span> ${weekData.note}
+              </p>
               <button class="btn btn-sm btn-outline gap-2 rounded-lg" data-video="${ex.id}">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M21.6 7.2s-.2-1.5-.8-2.2c-.8-.9-1.7-.9-2.1-1C15.9 3.8 12 3.8 12 3.8h0s-3.9 0-6.7.2c-.4 0-1.3.1-2.1 1-.6.7-.8 2.2-.8 2.2S2.2 9 2.2 10.7v1.6C2.2 14 2.4 15.7 2.4 15.7s.2 1.5.8 2.2c.8.9 1.9.9 2.4 1 1.7.2 7.4.2 7.4.2s3.9 0 6.7-.2c.4 0 1.3-.1 2.1-1 .6-.7.8-2.2.8-2.2s.2-1.7.2-3.4v-1.6c0-1.7-.2-3.4-.2-3.4zM9.9 14.6V8.9l5.4 2.9-5.4 2.8z"/></svg>
                 Xem video hướng dẫn
@@ -312,7 +454,7 @@
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = btn.getAttribute('data-check');
-        doneState[id] = !doneState[id];
+        doneByWeek[currentWeek][id] = !doneByWeek[currentWeek][id];
         render();
         updateProgress();
       });
@@ -335,6 +477,22 @@
     });
   }
 
+  function setWeek(weekNum) {
+    const w = parseInt(weekNum, 10);
+    if (!(w >= 1 && w <= 4)) return;
+    currentWeek = w;
+    try { localStorage.setItem(WEEK_KEY, String(w)); } catch (e) {}
+    updateWeekHeaderUI();
+    render();
+    updateProgress();
+  }
+
+  document.querySelectorAll('.week-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setWeek(btn.getAttribute('data-week'));
+    });
+  });
+
   // --- VIDEO MODAL (nhúng ngay trong trang bằng videoId cố định) ---
   const modal = document.getElementById('video-modal');
   const modalFrame = document.getElementById('modal-frame');
@@ -353,7 +511,7 @@
 
   function closeVideoModal() {
     modal.close();
-    modalFrame.src = ""; // dừng video khi đóng modal
+    modalFrame.src = "";
   }
 
   modalClose.addEventListener('click', closeVideoModal);
@@ -377,17 +535,18 @@
   document.getElementById('add-calendar-btn').addEventListener('click', () => {
     const timeVal = document.getElementById('reminder-time').value || '06:00';
     const [hh, mm] = timeVal.split(':').map(Number);
+    const plan = weekPlans[currentWeek];
 
     const start = new Date();
     start.setHours(hh, mm, 0, 0);
-    if (start < new Date()) start.setDate(start.getDate() + 1); // nếu giờ đã qua hôm nay, đặt cho ngày mai
+    if (start < new Date()) start.setDate(start.getDate() + 1);
 
-    const end = new Date(start.getTime() + 15 * 60 * 1000); // sự kiện 15 phút
+    const end = new Date(start.getTime() + plan.minutes * 60 * 1000);
 
     const params = new URLSearchParams({
       action: 'TEMPLATE',
-      text: 'Buổi tập Sức Bền & Sinh Lý Nền Tảng',
-      details: 'Squat, Glute Bridge, Push-up, Reverse Lunge, Plank — 5 bài, khoảng 15 phút.',
+      text: `Buổi tập Sức Bền & Sinh Lý (Tuần ${currentWeek})`,
+      details: `Lộ trình ${plan.levelBadge}: Squat, Glute Bridge, Push-up, Reverse Lunge, Plank — 5 bài, khoảng ${plan.minutes} phút.`,
       dates: `${toGCalUTC(start)}/${toGCalUTC(end)}`,
       recur: 'RRULE:FREQ=DAILY'
     });
@@ -401,6 +560,7 @@
 
   function updateProgress() {
     const total = exercises.length;
+    const doneState = doneByWeek[currentWeek];
     const done = exercises.filter(e => doneState[e.id]).length;
     const pct = Math.round((done / total) * 100);
     ring.style.setProperty('--value', pct);
@@ -409,7 +569,7 @@
   }
 
   document.getElementById('reset-btn').addEventListener('click', () => {
-    Object.keys(doneState).forEach(k => delete doneState[k]);
+    doneByWeek[currentWeek] = {};
     render();
     updateProgress();
   });
@@ -419,6 +579,8 @@
   const now = new Date();
   dateEl.textContent = `${days[now.getDay()]}, ${now.getDate()}/${now.getMonth()+1}`;
 
+  // Khởi tạo tuần đã lưu
+  updateWeekHeaderUI();
   render();
   updateProgress();
 
