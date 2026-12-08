@@ -3,7 +3,66 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
-<title>Bài Tập Sức Bền — Hôm Nay</title>
+<title>Sức Bền — Bài Tập Hôm Nay</title>
+
+<!-- Cấu hình thêm vào màn hình chính iPhone (Web App) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sức Bền">
+<meta name="theme-color" content="#f2f2f2">
+<link id="apple-icon" rel="apple-touch-icon" sizes="180x180" href="">
+<link id="app-favicon" rel="icon" type="image/png" href="">
+
+<!-- Tạo Icon 180x180 & Manifest đơn giản trong 1 file -->
+<script>
+  (function () {
+    try {
+      var c = document.createElement('canvas');
+      c.width = 180;
+      c.height = 180;
+      var ctx = c.getContext('2d');
+
+      // Nền đặc (iOS tự bo góc, không dùng nền trong suốt để tránh viền đen)
+      var grad = ctx.createLinearGradient(0, 0, 180, 180);
+      grad.addColorStop(0, '#570df8');
+      grad.addColorStop(1, '#3b82f6');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 180, 180);
+
+      // Biểu tượng tia sét đơn giản ở giữa
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(98, 34);
+      ctx.lineTo(54, 98);
+      ctx.lineTo(88, 98);
+      ctx.lineTo(80, 146);
+      ctx.lineTo(126, 82);
+      ctx.lineTo(92, 82);
+      ctx.closePath();
+      ctx.fill();
+
+      var iconUrl = c.toDataURL('image/png');
+      document.getElementById('apple-icon').href = iconUrl;
+      document.getElementById('app-favicon').href = iconUrl;
+
+      // Manifest inline cho chế độ App độc lập
+      var manifest = {
+        name: 'Sức Bền & Sinh Lý Nền Tảng',
+        short_name: 'Sức Bền',
+        start_url: location.href,
+        display: 'standalone',
+        background_color: '#f2f2f2',
+        theme_color: '#f2f2f2',
+        icons: [{ src: iconUrl, sizes: '180x180', type: 'image/png' }]
+      };
+      var link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest));
+      document.head.appendChild(link);
+    } catch (e) {}
+  })();
+</script>
 
 <!-- Tailwind + DaisyUI (theme light mặc định) -->
 <script src="https://cdn.tailwindcss.com"></script>
@@ -92,6 +151,14 @@
       <p id="header-meta" class="text-xs text-base-content/50 mt-0.5">5 bài · ~15 phút</p>
     </div>
   </header>
+
+  <!-- GỢI Ý CÀI THÀNH APP TRÊN IPHONE (chỉ hiện khi mở bằng Safari, tự ẩn khi đã mở dạng App) -->
+  <div id="ios-install-tip" class="hidden mb-4 bg-base-100 border border-base-300 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-sm">
+    <p class="text-[0.72rem] text-base-content/75 leading-snug">
+      <span class="font-semibold text-primary">Lưu thành App iPhone:</span> Bấm nút <b>Chia sẻ</b> (ô vuông mũi tên lên) → chọn <b>Thêm vào MH chính</b>.
+    </p>
+    <button id="ios-tip-close" class="btn btn-xs btn-ghost btn-circle shrink-0" aria-label="Đóng">✕</button>
+  </div>
 
   <!-- TAB NAV -->
   <nav class="top-tabs mb-5">
@@ -240,6 +307,25 @@
 </dialog>
 
 <script>
+  // ============================================================
+  // GỢI Ý THÊM VÀO MÀN HÌNH CHÍNH TRÊN IPHONE
+  // ============================================================
+  (function () {
+    const tipEl = document.getElementById('ios-install-tip');
+    const closeBtn = document.getElementById('ios-tip-close');
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+    const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+    const dismissed = localStorage.getItem('hideIosInstallTip') === '1';
+
+    if (isIOS && !isStandalone && !dismissed) {
+      tipEl.classList.remove('hidden');
+    }
+    closeBtn.addEventListener('click', () => {
+      tipEl.classList.add('hidden');
+      try { localStorage.setItem('hideIosInstallTip', '1'); } catch (e) {}
+    });
+  })();
+
   // ============================================================
   // LỘ TRÌNH 4 TUẦN — FARM LEVEL TỪ TỪ CHO NGƯỜI MỚI
   // ============================================================
